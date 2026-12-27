@@ -65,7 +65,6 @@ function build(path){let x=0,y=0,d=0,b=0,door=0;const m={'0,0':'R'};
   else{x+=V[d][0];y+=V[d][1];if(door){m[[x,y]]='DEH'[b++];door=0}else if(!m[[x,y]])m[[x,y]]='.'}}
  m[[x,y]]='G';return m}
 let n=0,m,bot,pressed,run=0,last,won,stuck=false;
-try{n=Math.min(9,+localStorage.getItem('mec-level')||0)}catch(e){}
 const iso=(x,y)=>[(x+y)*32,(y-x)*18];
 const poly=(p,c)=>`<polygon points="${p}" fill="${c}" stroke="#2b3f96" stroke-width="2" stroke-linejoin="round"/>`;
 const cube=(a,b,h,t='#f4f7ff',l='#d992cf',r='#f6dcef')=>poly(`${a-32},${b} ${a},${b+18} ${a},${b+18+h} ${a-32},${b+h}`,l)+poly(`${a+32},${b} ${a},${b+18} ${a},${b+18+h} ${a+32},${b+h}`,r)+poly(`${a},${b-18} ${a+32},${b} ${a},${b+18} ${a-32},${b}`,t);
@@ -87,7 +86,7 @@ function draw(){const cells=Object.entries(m).map(([k,c])=>[...k.split(',').map(
  $('compass').innerHTML=[[3,'ซ้าย','#12994a'],[1,'ขวา','#d6336c'],[0,'หน้า','#1c6fe0']].map(([t,name,c])=>{const [p,q]=iso(...V[(bot.d+t)%4]);return `<line x2="${p*1.4}" y2="${q*1.4}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><rect x="${p*1.75-25}" y="${q*1.75-13}" width="50" height="26" rx="13" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${p*1.75}" y="${q*1.75+5}" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">${name}</text>`}).join('')+'<circle r="9" fill="#fff"/>';
  if(last)$('bot')?.animate?.([{transform:`translate(${last[0]-a}px,${last[1]-b}px)`},{transform:'none'}],300);last=[a,b]}
 function reset(){run++;stuck=won=false;pressed=new Set;last=null;bot={x:0,y:0,d:0};$('msg').textContent='';$('pop').hidden=true;$('game').inert=false;draw()}
-function load(i){n=i;try{localStorage.setItem('mec-level',i)}catch(e){}m=build(L[i][1]);$('code').value='';$('level').textContent=`🧩 LEVEL 1 - ${i+1}`;$('goal').textContent=L[i][0];reset()}
+function load(i){n=i;m=build(L[i][1]);$('code').value='';$('level').textContent=`🧩 LEVEL 1 - ${i+1}`;$('goal').textContent=L[i][0];reset()}
 function popup(ok){const end=ok&&n==9;$('pimg').src=ok?PASS:FAIL;$('tag').textContent=`LEVEL 1 - ${n+1}`;$('tag').style.top=ok?'70.2%':'68.4%';const c=ok?[30,35,65,71]:[20,25,76,81];$('pimg').style.clipPath=`polygon(.8% 23%,${c[0]}% 23%,${c[1]}% 1%,${c[2]}% 1%,${c[3]}% 23%,99.2% 23%,99.2% 99.5%,.8% 99.5%)`;$('winT').hidden=$('winS').hidden=!end;
  $('b1').setAttribute('aria-label',ok?'เล่นอีกครั้ง':'ด่านเดิม แก้โค้ดต่อ');$('b2').setAttribute('aria-label',end?'เริ่มใหม่จากด่าน 1':ok?'ด่านต่อไป':'เล่นอีกครั้ง');
  $('b2').className=end?'hot cover':'hot';$('b2').textContent=end?'▶ เล่นใหม่ด่าน 1':'';
@@ -110,7 +109,7 @@ $('run').onclick=async()=>{reset();const t=run;let q;
   won=m[[bot.x,bot.y]]=='G';draw();await wait(380);if(t!=run)return;if(won)break}
  await wait(500);if(t==run)popup(won)};
 $('reset').onclick=reset;
-$('go').onclick=()=>{$('start').hidden=true;$('game').hidden=false};
+$('go').onclick=()=>{load(0);$('start').hidden=true;$('game').hidden=false};
 $('home').onclick=()=>{reset();$('game').hidden=true;$('start').hidden=false};
-load(n);
+load(0);
 </script></body></html>
